@@ -1,0 +1,40 @@
+[tools]
+# Languages and package tooling
+cargo-binstall = "latest"
+go = "latest"
+rust = "stable"
+uv = "latest"
+
+# Terminal, search, and structured data
+fd = "latest"
+fzf = "latest"
+jq = "latest"
+ripgrep = "latest"
+yq = "latest"
+
+# Shell quality
+shellcheck = "latest"
+shfmt = "latest"
+
+# Git, architecture decisions, and diagrams
+adr-tools = "latest"
+"go:github.com/jesseduffield/lazygit" = "latest"
+"go:github.com/d2lang/d2" = "latest"
+
+# Infrastructure and security
+opentofu = "latest"
+trivy = "latest"
+
+# Kubernetes and deployment
+helm = "latest"
+k9s = "latest"
+kompose = "latest"
+kubectl = "latest"
+minikube = "latest"
+zarf = "latest"
+
+# Coding agents and session management
+crush = "latest"
+herdr = "latest"
+opencode = "latest"
+pi = "latest"
