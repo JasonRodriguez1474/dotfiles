@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tests=$(cd "$(dirname "$0")" && pwd)
+for tool in nvim tmux tree-sitter workmux codex gh tofu terraform go node npm python3 shellcheck shfmt; do
+  command -v "$tool" >/dev/null || {
+    echo "Missing $tool" >&2; exit 1
+  }
+done
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q -b main
+EDITOR_TEST="$tests/editor.lua" nvim --headless -c 'lua dofile(vim.env.EDITOR_TEST)'
+"$tests/workmux"
