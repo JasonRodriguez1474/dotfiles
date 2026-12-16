@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -e
+
 repo=$(cd "$(dirname "$0")" && pwd)
+if [[ $1 == --system ]]; then
+  case $(uname -s) in
+  Darwin) brew bundle --file="$repo/Brewfile" --no-upgrade ;;
+  Linux) sudo pacman -S --needed base-devel chezmoi curl git mise unzip ;;
+  esac
+fi
+
 cd "$HOME"
-
-for tool in git chezmoi mise curl cc make unzip tar gzip; do
-  if ! command -v "$tool" >/dev/null; then
-    echo "Missing $tool. Run $repo/scripts/prerequisites first." >&2
-    exit 1
-  fi
-done
-
 chezmoi apply --source "$repo"
 mise install
 mise exec -- rustup component add rustfmt clippy
-DOTFILES_INSTALL="$repo/scripts/install.lua" mise exec -- nvim --headless -c "lua dofile(vim.env.DOTFILES_INSTALL)" +qa
+mise exec -- nvim --headless "+luafile $repo/scripts/install.lua" +qa

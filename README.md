@@ -1,99 +1,58 @@
-# DevSecOps workstation
+# DevSecOps dotfiles
 
-[chezmoi](https://www.chezmoi.io/) manages the mise, Neovim and workmux configuration.
-[mise](https://mise.jdx.dev/) installs the development tools. The only project
-directory created is `~/src`. Clone repositories there manually.
+[chezmoi](https://www.chezmoi.io/) manages developer settings under `~/.config`.
+[mise](https://mise.jdx.dev/) installs the tools, [LazyVim](https://www.lazyvim.org/)
+configures Neovim, and [workmux](https://workmux.dev/) opens a workspace per branch.
 
-## First setup
+## New machine
 
-Start with Git. On Arch or CachyOS, install it with `sudo pacman -S --needed git`
-on an up-to-date system. On macOS install the Xcode Command Line Tools with
-`xcode-select --install` and [Homebrew](https://brew.sh/).
-
-Run as your normal user, starting from a fresh checkout. If you already use
-chezmoi, check `chezmoi source-path` before cloning.
+Start with Git on Arch or CachyOS. On macOS, install Xcode Command Line Tools
+and [Homebrew](https://brew.sh/). Back up existing mise, Neovim and workmux
+settings before applying.
 
 ```sh
 git clone https://github.com/JasonRodriguez1474/dotfiles.git ~/.local/share/chezmoi
 cd ~/.local/share/chezmoi
-./scripts/prerequisites
-chezmoi diff
-./bootstrap
+./bootstrap --system
 ```
 
-Review the diff before running bootstrap. Back up any existing
-`~/.config/{mise,nvim,workmux}` and Neovim data you want to keep. Start with
-a clean Neovim configuration to avoid mixing plugin sets. The prerequisite
-script installs system packages via pacman or the included Brewfile.
-Bootstrap runs chezmoi, mise, Rust component setup and headless editor
-installation. The first pass downloads several GB and needs network access.
-Rerun it to finish an interrupted installation.
+`--system` installs prerequisites with pacman or the Brewfile. For later updates,
+run `git pull --ff-only`, review `chezmoi diff` and run `./bootstrap` again.
+Clone your repos manually under `~/src`. Existing shell startup files stay untouched.
 
-No shell startup files or terminal settings are managed. Use `mise exec -- nvim`
-or `mise exec -- tmux` without activation. To activate tools in the current
-shell, choose one of these commands.
+## Use it
 
-| Shell | Command |
-| --- | --- |
-| Fish | `mise activate fish \| source` |
-| Bash | `eval "$(mise activate bash)"` |
-| Zsh | `eval "$(mise activate zsh)"` |
+Run `mise exec -- nvim` or `mise exec -- tmux`. If mise is already active in
+your shell, use `nvim` or `tmux` directly. In Fish you can activate it for the
+current session with `mise activate fish | source`.
 
-Sign in locally with `gh auth login` and `codex login` as needed. Keep credentials
-and agent state outside this repository.
+Sign in locally with `gh auth login` and `codex login`. Inside tmux in a Git
+checkout, run `workmux add my-feature`. Neovim opens on the left (70%) and
+Codex gets focus on the right (30%). Use `--agent pi` to switch agents.
+Workmux uses Nerd Font icons. Set `nerdfont: false` for plain terminals.
 
-## Daily workflow
+In Fish, `wm` is an alias for `workmux`. Both `wm open <Tab>` and
+`workmux open <Tab>` suggest worktree names in the current repository.
+Open a new Fish session after setup. Completions come from workmux itself.
 
-Inside a Git checkout, start tmux with mise active. From inside tmux run
-`workmux add feature-name`. This opens a new worktree with `nvim .` on the left
-(70%) and keyboard focus on Codex on the right (30%). The status sidebar stays
-off. [Workmux](https://workmux.dev/guide/configuration/) calls this side-by-side
-split `horizontal`. Project configuration can override the defaults.
+For Zsh on macOS, after `compinit` and mise activation, use these optional lines.
 
-Use `workmux add another-feature --agent pi` to choose another agent.
-On first use, workmux may ask about Nerd Font support and optional hooks.
-Choose the font setting that matches your terminal. Hooks are optional and
-bootstrap does not install them.
-
-[LazyVim](https://www.lazyvim.org/) loads language extras for infrastructure,
-containers, automation, Go, Python, Rust, TypeScript, Astro, Svelte, Markdown
-and structured data. Mason also installs Bash, Fish, HTML, CSS, XML, Rego and
-OpenTofu servers. ShellCheck and shfmt come from mise.
-
-- A project with an `.opentofu-version` file uses OpenTofu for `.tf` and
-  `.tfvars`. Files ending in `.tofu` or `.tofuvars` use OpenTofu directly.
-  Other Terraform files use Terraform. The formatter follows the same choice.
-- YAML under `k8s/` and `kubernetes/` gets Kubernetes schemas. SchemaStore covers
-  GitHub Actions workflows, where actionlint also runs.
-- Use `:checkhealth vim.lsp` in a file to inspect clients, `:Mason` to manage
-  editor tools, and `:MasonLog` or `:TSLog` to diagnose failed installs.
-
-## Verify and update
-
-From the checkout, verify the managed files and run the smoke tests.
-
-```sh
-chezmoi verify
-mise exec -- ./tests/check
+```zsh
+alias wm=workmux
+eval "$(workmux completions zsh)"
+compdef _workmux wm
 ```
 
-The tests open disposable sample files and verify LSP attachment. They use
-a separate tmux socket and a stand-in for Codex to check pane sizes and focus
-without sending a prompt. The macOS workflow repeats bootstrap in a temporary home.
+## Customize
 
-To take updates on the main branch, run `git pull --ff-only`, inspect
-`chezmoi diff` and rerun `./bootstrap`. Use `mise upgrade` to advance tool versions
-deliberately. Use `:Lazy restore` to restore installed plugins to the lockfile.
-For an intentional plugin update, run `:Lazy update`, test the result and
-capture the new lock with `chezmoi re-add ~/.config/nvim/lazy-lock.json`.
-Review changes before committing. Keep local history, tokens and downloaded
-tools out of Git.
+- Edit `private_dot_config/mise/config.toml` for command-line tools.
+- Edit `private_dot_config/nvim/init.lua` for language extras and
+  `lua/plugins/tools.lua` for additional servers, schemas and formatters.
+  OpenTofu handles `.tofu`, `.tofuvars` and projects with `.opentofu-version`.
+  Other `.tf` and `.tfvars` files use Terraform.
+- Edit `private_dot_config/workmux/config.yaml` for the agent and split.
 
-## Rollback
-
-Before an update, record the current commit with `git rev-parse HEAD`. To roll
-back, switch the source checkout to that commit using `git switch --detach <commit>`,
-review `chezmoi diff` and run `chezmoi apply`. For files first introduced by the
-update, move them aside and restore your backups. Restore the previous Neovim
-data if applicable. Applying older source files leaves installed tools and
-unmanaged repositories in place. Switch back with `git switch main`.
+Use `:Lazy update` to update plugins. Each machine keeps its own lockfile.
+If a download fails, rerun bootstrap or open `:Mason` and `:TSUpdate`.
+Check a project file with `:checkhealth vim.lsp`. To roll back, check out
+the previous commit, run `chezmoi apply` and restore any backed-up files.

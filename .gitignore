@@ -1,0 +1,2 @@
+# lazy.nvim maintains its plugin versions on each machine.
+private_dot_config/nvim/lazy-lock.json

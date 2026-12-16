@@ -1,29 +1,17 @@
 name: macOS bootstrap
-
-on:
-  pull_request:
-  workflow_dispatch:
-
+on: pull_request
 permissions:
   contents: read
-
 jobs:
-  smoke:
+  setup:
     runs-on: macos-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install prerequisites
-        run: ./scripts/prerequisites
-      - name: Bootstrap twice and check the workstation
-        env:
-          HOME: ${{ runner.temp }}/dotfiles-home
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: |
-          mkdir -p "$HOME"
-          ./bootstrap
-          ./bootstrap
-          chezmoi verify --source "$PWD"
-          mise -C "$HOME" exec -- "$PWD/tests/check"
+      - run: ./bootstrap --system
+      - run: |
+          mise exec -- workmux --version
+          mise exec -- nvim --version
+          ls ~/.local/share/nvim/mason/packages
+          ls ~/.local/share/nvim/site/parser

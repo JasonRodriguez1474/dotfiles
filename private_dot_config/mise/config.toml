@@ -5,7 +5,7 @@ go = "latest"
 rust = "stable"
 uv = "latest"
 node = "lts"
-python = "3.13"
+python = "latest"
 
 # Editor and worktree sessions
 neovim = "latest"

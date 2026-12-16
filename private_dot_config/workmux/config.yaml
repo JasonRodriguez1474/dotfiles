@@ -5,3 +5,4 @@ panes:
     split: horizontal
     percentage: 30
     focus: true
+nerdfont: true

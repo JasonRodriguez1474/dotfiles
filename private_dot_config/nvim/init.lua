@@ -21,7 +21,5 @@ table.insert(spec, { import = "plugins" })
 require("lazy").setup({
   spec = spec,
   defaults = { lazy = false, version = false },
-  checker = { enabled = false },
-  rocks = { enabled = false }, -- No plugins in the lockfile need LuaRocks.
-  concurrency = 6,
+  rocks = { enabled = false },
 })
