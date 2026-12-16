@@ -2,7 +2,7 @@
 # Languages and package tooling
 cargo-binstall = "latest"
 go = "latest"
-rust = "stable"
+rust = { version = "stable", components = ["rustfmt", "clippy"] }
 uv = "latest"
 node = "lts"
 python = "latest"
