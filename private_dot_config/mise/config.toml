@@ -2,8 +2,16 @@
 # Languages and package tooling
 cargo-binstall = "latest"
 go = "latest"
-rust = "stable"
+rust = { version = "stable", components = ["rustfmt", "clippy"] }
 uv = "latest"
+node = "lts"
+python = "latest"
+
+# Editor and worktree sessions
+neovim = "latest"
+tree-sitter = "latest"
+tmux = "latest"
+workmux = "latest"
 
 # Terminal, search, and structured data
 fd = "latest"
@@ -23,6 +31,7 @@ adr-tools = "latest"
 
 # Infrastructure and security
 opentofu = "latest"
+terraform = "latest"
 trivy = "latest"
 
 # Kubernetes and deployment
@@ -35,6 +44,7 @@ zarf = "latest"
 
 # Coding agents and session management
 crush = "latest"
-herdr = "latest"
-opencode = "latest"
 pi = "latest"
+codex = "latest"
+gh = "latest"
+copilot = "latest"

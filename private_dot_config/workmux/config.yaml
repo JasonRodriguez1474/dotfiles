@@ -1,0 +1,8 @@
+agent: codex
+panes:
+  - command: nvim .
+  - command: <agent>
+    split: horizontal
+    percentage: 30
+    focus: true
+nerdfont: true
